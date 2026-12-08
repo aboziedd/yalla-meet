@@ -1,40 +1,86 @@
-import { ScrollView, Text, View } from 'react-native';
+import { useState } from 'react';
+import { Alert, ScrollView, Text, View } from 'react-native';
 import type { RootScreenProps } from '@/app/navigation/types';
 import { AppButton } from '@/components/ui/AppButton';
 import { Chip } from '@/components/ui/Chip';
 import { Input } from '@/components/ui/Input';
-import { CATEGORIES } from '../data';
+import { getMyLocation } from '@/services/location';
+import { validateActivity } from '@/utils/validation';
+import { addActivity } from '../api';
+import { CATEGORIES, WHO_CAN_JOIN } from '../data';
 
 export function CreateActivityScreen({ navigation }: RootScreenProps<'CreateActivity'>) {
+  const [title, setTitle] = useState('');
+  const [category, setCategory] = useState('');
+  const [venue, setVenue] = useState('');
+  const [time, setTime] = useState('');
+  const [maxPeople, setMaxPeople] = useState('4');
+  const [whoCanJoin, setWhoCanJoin] = useState('Anyone');
+  const [description, setDescription] = useState('');
+  const [error, setError] = useState('');
+
+  async function onCreate() {
+    const message = validateActivity(title, category, venue, time, maxPeople);
+    setError(message);
+    if (message !== '') return;
+
+    try {
+      const me = await getMyLocation().catch(() => null);
+      await addActivity({
+        title,
+        category,
+        venue,
+        time,
+        maxPeople: Number(maxPeople),
+        whoCanJoin,
+        description,
+        lat: me ? me.lat : null,
+        lng: me ? me.lng : null,
+      });
+      Alert.alert('Done', 'Your activity was created.');
+      navigation.goBack();
+    } catch {
+      Alert.alert('Error', 'Could not save the activity. Please try again.');
+    }
+  }
+
   return (
     <ScrollView className="flex-1 bg-background" contentContainerClassName="gap-5 p-5 pb-10">
-      <Input label="Title" placeholder="e.g. Coffee after lectures" />
+      <Input label="Title" placeholder="e.g. Coffee after lectures" value={title} onChangeText={setTitle} />
 
       <View className="gap-2">
         <Text className="text-sm font-medium text-muted">Category</Text>
         <View className="flex-row flex-wrap gap-2">
-          {CATEGORIES.map((category, index) => (
-            <Chip key={category} label={category} selected={index === 0} />
+          {CATEGORIES.map((c) => (
+            <Chip key={c} label={c} selected={category === c} onPress={() => setCategory(c)} />
           ))}
         </View>
       </View>
 
-      <Input label="Public venue" placeholder="Search a café, gym, library…" />
-      <Input label="Date & time" placeholder="e.g. Today, 6:00 PM" />
-      <Input label="Max people" placeholder="4" keyboardType="number-pad" />
+      <Input label="Public venue" placeholder="e.g. BUE Library" value={venue} onChangeText={setVenue} />
+      <Input label="Date & time" placeholder="e.g. Today, 6:00 PM" value={time} onChangeText={setTime} />
+      <Input label="Max people" placeholder="4" keyboardType="number-pad" value={maxPeople} onChangeText={setMaxPeople} />
 
       <View className="gap-2">
         <Text className="text-sm font-medium text-muted">Who can join?</Text>
         <View className="flex-row gap-2">
-          <Chip label="Anyone" selected />
-          <Chip label="Women only" />
-          <Chip label="Men only" />
+          {WHO_CAN_JOIN.map((w) => (
+            <Chip key={w} label={w} selected={whoCanJoin === w} onPress={() => setWhoCanJoin(w)} />
+          ))}
         </View>
       </View>
 
-      <Input label="Description" placeholder="Anything people should know?" multiline />
+      <Input
+        label="Description"
+        placeholder="Anything people should know?"
+        multiline
+        value={description}
+        onChangeText={setDescription}
+      />
 
-      <AppButton label="Create activity" onPress={() => navigation.goBack()} />
+      {error !== '' && <Text className="text-sm text-danger">{error}</Text>}
+
+      <AppButton label="Create activity" onPress={onCreate} />
     </ScrollView>
   );
 }

@@ -1,24 +1,32 @@
-import { Pressable, ScrollView, Text } from 'react-native';
-import { useNavigation } from '@react-navigation/native';
-import { CHATS } from '../data';
+import { useCallback, useState } from 'react';
+import { Alert, Pressable, ScrollView, Text } from 'react-native';
+import { useFocusEffect, useNavigation } from '@react-navigation/native';
+import { getMyChats, type Chat } from '../api';
 
 export function ChatsScreen() {
   const navigation = useNavigation();
+  const [chats, setChats] = useState<Chat[]>([]);
+
+  useFocusEffect(
+    useCallback(() => {
+      getMyChats()
+        .then(setChats)
+        .catch(() => Alert.alert('Error', 'Could not load your chats.'));
+    }, [])
+  );
 
   return (
     <ScrollView className="flex-1 bg-background" contentContainerClassName="gap-3 p-5">
-      {CHATS.map((chat) => (
+      {chats.map((chat) => (
         <Pressable
           key={chat.id}
-          onPress={() => navigation.navigate('ChatRoom', { chatId: chat.id })}
-          className="gap-1 rounded-2xl border border-line bg-surface p-4 active:opacity-70"
+          onPress={() => navigation.navigate('ChatRoom', { activityId: chat.id })}
+          className="rounded-2xl border border-line bg-surface p-4 active:opacity-70"
         >
           <Text className="text-base font-semibold text-ink">{chat.title}</Text>
-          <Text className="text-sm text-muted">
-            {chat.lastMessage} · {chat.time}
-          </Text>
         </Pressable>
       ))}
+      {chats.length === 0 && <Text className="text-center text-muted">Join an activity to start chatting.</Text>}
     </ScrollView>
   );
 }

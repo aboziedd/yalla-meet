@@ -5,6 +5,7 @@ import { CreateActivityScreen } from '@/features/activities/screens/CreateActivi
 import { LoginScreen } from '@/features/auth/screens/LoginScreen';
 import { SignUpScreen } from '@/features/auth/screens/SignUpScreen';
 import { ChatRoomScreen } from '@/features/chat/screens/ChatRoomScreen';
+import { EditProfileScreen } from '@/features/profile/screens/EditProfileScreen';
 import { colors } from '@/theme/tokens';
 import { MainTabs } from './MainTabs';
 import type { RootStackParamList } from './types';
@@ -45,6 +46,7 @@ export function RootNavigator() {
           options={{ title: 'New activity', presentation: 'modal' }}
         />
         <Stack.Screen name="ChatRoom" component={ChatRoomScreen} options={{ title: 'Group chat' }} />
+        <Stack.Screen name="EditProfile" component={EditProfileScreen} options={{ title: 'Edit profile' }} />
       </Stack.Navigator>
     </NavigationContainer>
   );

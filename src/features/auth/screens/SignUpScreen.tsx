@@ -1,9 +1,26 @@
+import { useState } from 'react';
 import { Pressable, ScrollView, Text, View } from 'react-native';
 import type { RootScreenProps } from '@/app/navigation/types';
 import { AppButton } from '@/components/ui/AppButton';
 import { Input } from '@/components/ui/Input';
+import { validateSignUp } from '@/utils/validation';
 
 export function SignUpScreen({ navigation }: RootScreenProps<'SignUp'>) {
+  const [name, setName] = useState('');
+  const [email, setEmail] = useState('');
+  const [phone, setPhone] = useState('');
+  const [password, setPassword] = useState('');
+  const [confirm, setConfirm] = useState('');
+  const [error, setError] = useState('');
+
+  function onSignUp() {
+    const message = validateSignUp(name, email, phone, password, confirm);
+    setError(message);
+    if (message === '') {
+      navigation.replace('Main', { screen: 'Explore' });
+    }
+  }
+
   return (
     <ScrollView className="flex-1 bg-background" contentContainerClassName="flex-grow justify-center gap-6 p-6">
       <View className="gap-2">
@@ -12,14 +29,23 @@ export function SignUpScreen({ navigation }: RootScreenProps<'SignUp'>) {
       </View>
 
       <View className="gap-4">
-        <Input label="Full name" placeholder="Your name" />
-        <Input label="Email" placeholder="you@bue.edu.eg" keyboardType="email-address" autoCapitalize="none" />
-        <Input label="Phone number" placeholder="01xxxxxxxxx" keyboardType="phone-pad" />
-        <Input label="Password" placeholder="At least 8 characters" secureTextEntry />
-        <Input label="Confirm password" placeholder="Repeat your password" secureTextEntry />
+        <Input label="Full name" placeholder="Your name" value={name} onChangeText={setName} />
+        <Input
+          label="Email"
+          placeholder="you@bue.edu.eg"
+          keyboardType="email-address"
+          autoCapitalize="none"
+          value={email}
+          onChangeText={setEmail}
+        />
+        <Input label="Phone number" placeholder="01xxxxxxxxx" keyboardType="phone-pad" value={phone} onChangeText={setPhone} />
+        <Input label="Password" placeholder="At least 8 characters" secureTextEntry value={password} onChangeText={setPassword} />
+        <Input label="Confirm password" placeholder="Repeat your password" secureTextEntry value={confirm} onChangeText={setConfirm} />
       </View>
 
-      <AppButton label="Create account" onPress={() => navigation.replace('Main', { screen: 'Explore' })} />
+      {error !== '' && <Text className="text-sm text-danger">{error}</Text>}
+
+      <AppButton label="Create account" onPress={onSignUp} />
 
       <Pressable onPress={() => navigation.goBack()} className="items-center py-2">
         <Text className="text-sm text-muted">

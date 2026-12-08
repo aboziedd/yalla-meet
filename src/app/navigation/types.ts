@@ -12,9 +12,10 @@ export type RootStackParamList = {
   Login: undefined;
   SignUp: undefined;
   Main: NavigatorScreenParams<MainTabParamList>;
-  ActivityDetails: { activityId: string };
+  ActivityDetails: { activityId: number };
   CreateActivity: undefined;
-  ChatRoom: { chatId: string };
+  ChatRoom: { activityId: number };
+  EditProfile: undefined;
 };
 
 export type RootScreenProps<T extends keyof RootStackParamList> = NativeStackScreenProps<
