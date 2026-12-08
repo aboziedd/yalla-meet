@@ -60,6 +60,14 @@ export function ActivityDetailsScreen({ route, navigation }: RootScreenProps<'Ac
     }
   }
 
+  function confirmGoogleMaps() {
+    if (activity === null) return;
+    Alert.alert('Open Google Maps', `Open "${activity.venue}" in Google Maps?`, [
+      { text: 'Cancel', style: 'cancel' },
+      { text: 'Open', onPress: openGoogleMaps },
+    ]);
+  }
+
   async function openGoogleMaps() {
     if (activity === null) return;
     const place = activity.lat !== null && activity.lng !== null ? `${activity.lat},${activity.lng}` : activity.venue;
@@ -95,7 +103,7 @@ export function ActivityDetailsScreen({ route, navigation }: RootScreenProps<'Ac
           <InfoRow icon="people-outline" text={activity.whoCanJoin} />
         </Card>
 
-        <AppButton label="Open in Google Maps" variant="secondary" onPress={openGoogleMaps} />
+        <AppButton label="Open in Google Maps" variant="secondary" onPress={confirmGoogleMaps} />
 
         {activity.description !== '' && (
           <Card className="gap-2">
