@@ -8,6 +8,12 @@ export async function getMyLocation() {
   return { lat: position.coords.latitude, lng: position.coords.longitude };
 }
 
+export async function findPlace(venue: string) {
+  const results = await Location.geocodeAsync(venue);
+  if (results.length === 0) return null;
+  return { lat: results[0].latitude, lng: results[0].longitude };
+}
+
 export function distanceKm(lat1: number, lng1: number, lat2: number, lng2: number) {
   const dLat = lat2 - lat1;
   const dLng = (lng2 - lng1) * Math.cos((lat1 * Math.PI) / 180);

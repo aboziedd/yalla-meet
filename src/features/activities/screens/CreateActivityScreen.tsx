@@ -4,7 +4,7 @@ import type { RootScreenProps } from '@/app/navigation/types';
 import { AppButton } from '@/components/ui/AppButton';
 import { Chip } from '@/components/ui/Chip';
 import { Input } from '@/components/ui/Input';
-import { getMyLocation } from '@/services/location';
+import { findPlace } from '@/services/location';
 import { validateActivity } from '@/utils/validation';
 import { addActivity } from '../api';
 import { CATEGORIES, WHO_CAN_JOIN } from '../data';
@@ -25,7 +25,7 @@ export function CreateActivityScreen({ navigation }: RootScreenProps<'CreateActi
     if (message !== '') return;
 
     try {
-      const me = await getMyLocation().catch(() => null);
+      const place = await findPlace(venue).catch(() => null);
       await addActivity({
         title,
         category,
@@ -34,8 +34,8 @@ export function CreateActivityScreen({ navigation }: RootScreenProps<'CreateActi
         maxPeople: Number(maxPeople),
         whoCanJoin,
         description,
-        lat: me ? me.lat : null,
-        lng: me ? me.lng : null,
+        lat: place ? place.lat : null,
+        lng: place ? place.lng : null,
       });
       Alert.alert('Done', 'Your activity was created.');
       navigation.goBack();
@@ -57,7 +57,7 @@ export function CreateActivityScreen({ navigation }: RootScreenProps<'CreateActi
         </View>
       </View>
 
-      <Input label="Public venue" placeholder="e.g. BUE Library" value={venue} onChangeText={setVenue} />
+      <Input label="Public venue" placeholder="e.g. BUE Library, El Shorouk, Cairo" value={venue} onChangeText={setVenue} />
       <Input label="Date & time" placeholder="e.g. Today, 6:00 PM" value={time} onChangeText={setTime} />
       <Input label="Max people" placeholder="4" keyboardType="number-pad" value={maxPeople} onChangeText={setMaxPeople} />
 
