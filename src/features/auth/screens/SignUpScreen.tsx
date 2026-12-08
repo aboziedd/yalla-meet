@@ -4,6 +4,7 @@ import type { RootScreenProps } from '@/app/navigation/types';
 import { AppButton } from '@/components/ui/AppButton';
 import { Input } from '@/components/ui/Input';
 import { validateSignUp } from '@/utils/validation';
+import { signUp } from '../api';
 
 export function SignUpScreen({ navigation }: RootScreenProps<'SignUp'>) {
   const [name, setName] = useState('');
@@ -13,8 +14,15 @@ export function SignUpScreen({ navigation }: RootScreenProps<'SignUp'>) {
   const [confirm, setConfirm] = useState('');
   const [error, setError] = useState('');
 
-  function onSignUp() {
-    const message = validateSignUp(name, email, phone, password, confirm);
+  async function onSignUp() {
+    let message = validateSignUp(name, email, phone, password, confirm);
+    if (message === '') {
+      try {
+        message = await signUp(name.trim(), email.trim().toLowerCase(), phone, password);
+      } catch {
+        message = 'Something went wrong. Please try again.';
+      }
+    }
     setError(message);
     if (message === '') {
       navigation.replace('Main', { screen: 'Explore' });

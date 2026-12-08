@@ -4,14 +4,22 @@ import type { RootScreenProps } from '@/app/navigation/types';
 import { AppButton } from '@/components/ui/AppButton';
 import { Input } from '@/components/ui/Input';
 import { validateLogin } from '@/utils/validation';
+import { logIn } from '../api';
 
 export function LoginScreen({ navigation }: RootScreenProps<'Login'>) {
   const [email, setEmail] = useState('');
   const [password, setPassword] = useState('');
   const [error, setError] = useState('');
 
-  function onLogin() {
-    const message = validateLogin(email, password);
+  async function onLogin() {
+    let message = validateLogin(email, password);
+    if (message === '') {
+      try {
+        message = await logIn(email.trim().toLowerCase(), password);
+      } catch {
+        message = 'Something went wrong. Please try again.';
+      }
+    }
     setError(message);
     if (message === '') {
       navigation.replace('Main', { screen: 'Explore' });

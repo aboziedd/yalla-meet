@@ -1,5 +1,6 @@
 import * as SQLite from 'expo-sqlite';
 import { SEED_ACTIVITIES } from '@/features/activities/data';
+import { hashPassword } from '@/utils/hash';
 
 export const CURRENT_USER = 'Adam';
 
@@ -33,6 +34,13 @@ async function openDb() {
       sender TEXT NOT NULL,
       text TEXT NOT NULL
     );
+    CREATE TABLE IF NOT EXISTS users (
+      id INTEGER PRIMARY KEY AUTOINCREMENT,
+      name TEXT NOT NULL,
+      email TEXT NOT NULL UNIQUE,
+      phone TEXT NOT NULL,
+      password TEXT NOT NULL
+    );
     CREATE TABLE IF NOT EXISTS profile (
       id INTEGER PRIMARY KEY,
       name TEXT NOT NULL,
@@ -44,6 +52,14 @@ async function openDb() {
   const count = await db.getFirstAsync<{ total: number }>('SELECT COUNT(*) AS total FROM activities');
   if (count?.total === 0) {
     await addSeedData(db);
+  }
+
+  const users = await db.getFirstAsync<{ total: number }>('SELECT COUNT(*) AS total FROM users');
+  if (users?.total === 0) {
+    await db.runAsync(
+      'INSERT INTO users (name, email, phone, password) VALUES (?, ?, ?, ?)',
+      'Adam Abozied', 'adam@bue.edu.eg', '01012345678', await hashPassword('password123')
+    );
   }
 
   return db;
